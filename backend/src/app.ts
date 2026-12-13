@@ -7,6 +7,9 @@ import { createAuthRouter } from './routes/authRoutes';
 import { EventRepository } from './repositories/eventRepository';
 import { EventService } from './services/eventService';
 import { createEventRouter } from './routes/eventRoutes';
+import { BookingRepository } from './repositories/bookingRepository';
+import { BookingService } from './services/bookingService';
+import { createBookingRouter } from './routes/bookingRoutes';
 
 export class HttpError extends Error {
   constructor(
@@ -28,13 +31,16 @@ export function createApp(db: DatabaseSync): Express {
   const authService = new AuthService(userRepo);
   const eventRepo = new EventRepository(db);
   const eventService = new EventService(eventRepo);
+  const bookingRepo = new BookingRepository(db);
+  const bookingService = new BookingService(bookingRepo, eventRepo);
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'event-ticket-booking-api' });
   });
 
   app.use('/api/auth', createAuthRouter(authService));
-  app.use('/api/events', createEventRouter(eventService));
+  app.use('/api/events', createEventRouter(eventService, bookingService));
+  app.use('/api/bookings', createBookingRouter(bookingService));
 
   // Centralized error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
