@@ -1,5 +1,7 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { UserRepository } from './repositories/userRepository';
 import { AuthService } from './services/authService';
@@ -34,15 +36,6 @@ export function createApp(db: DatabaseSync): Express {
   const bookingRepo = new BookingRepository(db);
   const bookingService = new BookingService(bookingRepo, eventRepo);
 
-  app.get('/', (_req: Request, res: Response) => {
-    res.json({
-      service: 'TicketVault API',
-      status: 'running',
-      health: '/api/health',
-      frontend: 'http://localhost:5173',
-    });
-  });
-
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'event-ticket-booking-api' });
   });
@@ -50,6 +43,25 @@ export function createApp(db: DatabaseSync): Express {
   app.use('/api/auth', createAuthRouter(authService));
   app.use('/api/events', createEventRouter(eventService, bookingService));
   app.use('/api/bookings', createBookingRouter(bookingService));
+
+  // Serve built frontend SPA when available so the full app works on http://localhost:4000
+  const frontendDistDir = path.resolve(process.cwd(), '..', 'frontend', 'dist');
+  const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
+  if (fs.existsSync(frontendIndexHtml)) {
+    app.use(express.static(frontendDistDir));
+    app.get(/^(?!\/api).*/, (_req: Request, res: Response) => {
+      res.sendFile(frontendIndexHtml);
+    });
+  } else {
+    app.get('/', (_req: Request, res: Response) => {
+      res.json({
+        service: 'TicketVault API',
+        status: 'running',
+        health: '/api/health',
+        frontend: 'http://localhost:5173',
+      });
+    });
+  }
 
   // Centralized error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
