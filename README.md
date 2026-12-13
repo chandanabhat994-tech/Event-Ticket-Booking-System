@@ -84,7 +84,20 @@ npm test
 
 ## Screenshots
 
-> Add screenshots of the live application in action (Dashboard, My Bookings, Admin Studio) in `docs/screenshots/` before final submission if desired.
+### Sign In / Registration
+![Sign In](./docs/screenshots/login.png)
+
+### Events Dashboard
+![Events Dashboard](./docs/screenshots/dashboard.png)
+
+### Digital E-Ticket Pass
+![E-Ticket Pass](./docs/screenshots/e-pass.png)
+
+### My Bookings
+![My Bookings](./docs/screenshots/my-bookings.png)
+
+### Admin Studio
+![Admin Studio](./docs/screenshots/admin.png)
 
 ---
 
