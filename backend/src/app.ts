@@ -34,6 +34,15 @@ export function createApp(db: DatabaseSync): Express {
   const bookingRepo = new BookingRepository(db);
   const bookingService = new BookingService(bookingRepo, eventRepo);
 
+  app.get('/', (_req: Request, res: Response) => {
+    res.json({
+      service: 'TicketVault API',
+      status: 'running',
+      health: '/api/health',
+      frontend: 'http://localhost:5173',
+    });
+  });
+
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'event-ticket-booking-api' });
   });
