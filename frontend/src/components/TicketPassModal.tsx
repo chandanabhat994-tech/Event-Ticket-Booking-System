@@ -1,4 +1,41 @@
-import { Calendar, CheckCircle2, MapPin, Printer, QrCode, Ticket, X } from 'lucide-react';
+import { Calendar, CalendarPlus, CheckCircle2, MapPin, Printer, QrCode, Ticket, X } from 'lucide-react';
+
+function toIcsTimestamp(iso: string): string {
+  return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+function downloadCalendarInvite(pass: TicketPassData): void {
+  const start = toIcsTimestamp(pass.eventDate);
+  const endIso = new Date(new Date(pass.eventDate).getTime() + 2 * 60 * 60 * 1000).toISOString();
+  const end = toIcsTimestamp(endIso);
+  const uid = `booking-${pass.bookingId}-${pass.eventCode}@ticketvault`;
+
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TicketVault//Event Ticket Booking//EN',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${toIcsTimestamp(new Date().toISOString())}`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${pass.eventName} (${pass.eventCode})`,
+    `LOCATION:${pass.venue}`,
+    `DESCRIPTION:Tickets: ${pass.tickets} | Total Paid: $${pass.totalPrice.toFixed(2)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${pass.eventCode}-ticket.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export interface TicketPassData {
   bookingId: number;
@@ -94,18 +131,28 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-[11px] text-slate-500">
               Booked {new Date(pass.bookedAt).toLocaleString()}
             </span>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print Pass
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => downloadCalendarInvite(pass)}
+                className="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-medium text-indigo-300 flex items-center gap-1.5 cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                Add to Calendar
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                Print Pass
+              </button>
+            </div>
           </div>
         </div>
       </div>

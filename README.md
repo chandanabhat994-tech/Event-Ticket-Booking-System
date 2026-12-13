@@ -71,9 +71,14 @@ cd backend
 npm test
 ```
 
-Full verbose test output is saved in [`TEST_REPORT.txt`](./TEST_REPORT.txt):
-- **3 test files passed**: `tests/auth.test.ts` (7 tests), `tests/events.test.ts` (8 tests), `tests/bookings.test.ts` (6 tests)
-- **21 / 21 tests passing**
+Full verbose backend test output is saved in [`TEST_REPORT.txt`](./TEST_REPORT.txt):
+- **Backend (`backend/tests/`)**: 3 test files, **23 / 23 tests passing** (`auth.test.ts` — 7, `events.test.ts` — 8, `bookings.test.ts` — 8)
+- **Frontend (`frontend/tests/`)**: 2 test files, **3 / 3 component tests passing** (`EventsDashboard.test.tsx` — 2, `MyBookings.test.tsx` — 1)
+
+```bash
+cd frontend
+npm test
+```
 
 ---
 

@@ -209,5 +209,40 @@ describe('Bookings & Seats API', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(secondCancel.status).toBe(400);
     });
+
+    it('rejects booking when all remaining seats are exhausted', async () => {
+      const first = await request(app)
+        .post(`/api/events/${upcomingEventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 10 });
+      expect(first.status).toBe(201);
+      expect(first.body.seats_available).toBe(0);
+
+      const second = await request(app)
+        .post(`/api/events/${upcomingEventId}/book`)
+        .set('Authorization', `Bearer ${otherUserToken}`)
+        .send({ tickets: 1 });
+      expect(second.status).toBe(400);
+      expect(second.body.error).toMatch(/0 seat\(s\) available/i);
+    });
+
+    it('rejects cancelling a booking after the event has already started', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${upcomingEventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      const bookingId = bookRes.body.booking.id;
+
+      // Move event_date into the past
+      ctx.db
+        .prepare('UPDATE events SET event_date = ? WHERE id = ?')
+        .run(pastIso(1), upcomingEventId);
+
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(cancelRes.status).toBe(400);
+      expect(cancelRes.body.error).toMatch(/started/i);
+    });
   });
 });
