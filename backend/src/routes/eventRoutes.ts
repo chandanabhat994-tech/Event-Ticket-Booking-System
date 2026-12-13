@@ -4,8 +4,9 @@ import { BookingService } from '../services/bookingService';
 import { AuthenticatedRequest, requireAdmin, requireAuth } from '../middleware/authMiddleware';
 import { HttpError } from '../app';
 
-export function parseIdParam(rawId: string): number {
-  const id = Number(rawId);
+export function parseIdParam(rawId: string | string[] | undefined): number {
+  const value = Array.isArray(rawId) ? rawId[0] : rawId;
+  const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) {
     throw new HttpError(400, 'Invalid ID parameter');
   }

@@ -1,0 +1,98 @@
+# TicketVault — Event Ticket Booking System (TDD Kata)
+
+A full-stack Event Ticket Booking System built using **Test-Driven Development (Red → Green → Refactor)**, clean layered architecture, and modern web technologies.
+
+## Tech Stack
+
+- **Backend**: Node.js, TypeScript, Express, file-backed SQLite (`node:sqlite`), JWT (`jsonwebtoken`), `bcryptjs`, Vitest + Supertest
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
+
+---
+
+## Features
+
+### Backend REST API (`/api`)
+- **Authentication**:
+  - `POST /api/auth/register` — Register a new user account and receive a JWT
+  - `POST /api/auth/login` — Authenticate and receive a JWT
+- **Events (Protected)**:
+  - `GET /api/events` — List all upcoming events sorted by date
+  - `GET /api/events/search` — Filter by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`
+  - `POST /api/events` — Create event (**Admin only**, enforces unique `event_code`)
+  - `PUT /api/events/:id` — Update event (**Admin only**, enforces unique `event_code`)
+  - `DELETE /api/events/:id` — Delete event (**Admin only**)
+- **Bookings & Seat Management (Protected)**:
+  - `POST /api/events/:id/book` — Atomically book whole-number tickets (`>= 1` and `<= seats_available`) for upcoming events only, recording `total_price` and `booked_at`
+  - `POST /api/events/:id/add-seats` — Add seats to an event (**Admin only**)
+  - `GET /api/bookings/me` — View the logged-in user's bookings
+  - `POST /api/bookings/:id/cancel` — Cancel own booking before event start, atomically restoring seats (prevents double cancellation)
+
+### Frontend SPA
+- Login & Registration forms with seeded demo quick-fill buttons
+- Upcoming Events Dashboard with multi-criteria search & filter bar
+- Live ticket quantity selector and **Book** button (disabled when sold out or past start time)
+- **My Bookings** view with status badges and **Cancel** action for eligible bookings
+- **Admin Studio** for creating, editing, deleting events and adding seat inventory
+
+---
+
+## Local Setup & Running
+
+### Prerequisites
+- Node.js **v22.5+** (tested on **v24.14.1** for built-in `node:sqlite`)
+- npm
+
+### 1. Backend Setup
+```bash
+cd backend
+npm install
+npm run seed   # Seeds admin@ticketvault.com, demo@ticketvault.com, and sample events
+npm run dev    # Starts API on http://localhost:4000
+```
+
+**Seeded Accounts**:
+- **Admin**: `admin@ticketvault.com` / `Admin@123`
+- **User**: `demo@ticketvault.com` / `Demo@123`
+
+### 2. Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev    # Starts Vite dev server on http://localhost:5173 (proxies /api to :4000)
+```
+
+---
+
+## Running Tests & Test Report
+
+Run the backend integration test suite (uses isolated temporary file-backed SQLite databases):
+```bash
+cd backend
+npm test
+```
+
+Full verbose test output is saved in [`TEST_REPORT.txt`](./TEST_REPORT.txt):
+- **3 test files passed**: `tests/auth.test.ts` (7 tests), `tests/events.test.ts` (8 tests), `tests/bookings.test.ts` (6 tests)
+- **21 / 21 tests passing**
+
+---
+
+## Screenshots
+
+> Add screenshots of the live application in action (Dashboard, My Bookings, Admin Studio) in `docs/screenshots/` before final submission if desired.
+
+---
+
+## My AI Usage
+
+### AI Tools Used
+- **Antigravity (Google Deepmind AI Coding Assistant)**
+
+### How I Used AI
+1. **Architecture & Milestone Planning**: Used Antigravity to design a 5-hour milestone plan, SQLite schema (`users`, `events`, `bookings`), and SOLID layered backend structure (Repositories → Services → Routes).
+2. **TDD Workflow (Red → Green → Refactor)**: Directed the AI to write Supertest integration tests first for each feature (`auth`, `events`, `bookings`), verify failing test runs, and then implement the minimal repository/service/route code to pass all assertions.
+3. **Frontend Implementation**: Used Antigravity to scaffold the React + TypeScript + Tailwind CSS v4 SPA components (`AuthPage`, `EventsDashboard`, `MyBookings`, `AdminPanel`) and typed API client.
+4. **Debugging & Verification**: Used AI to diagnose Windows-specific environment issues (e.g., Vitest worker pool `VirtualAlloc` limits and Express 5 `req.params.id` typing in `tsc --noEmit`).
+
+### Reflection on AI Impact
+Working with Antigravity accelerated boilerplate setup, test scaffolding, and full-stack integration within a tight 5-hour window while keeping strict TDD discipline. Every commit where AI assisted includes the `Co-authored-by:` trailer, and the raw session transcript is preserved in `prompts/`.
