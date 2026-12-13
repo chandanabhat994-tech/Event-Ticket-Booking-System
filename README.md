@@ -107,7 +107,7 @@ npm test
 - **Antigravity (Google Deepmind AI Coding Assistant)**
 
 ### How I Used AI
-1. **Architecture & Milestone Planning**: Used Antigravity to design a 5-hour milestone plan, SQLite schema (`users`, `events`, `bookings`), and SOLID layered backend structure (Repositories → Services → Routes).
+1. **Architecture & Milestone Planning**: Used Antigravity to design a  plan, SQLite schema (`users`, `events`, `bookings`), and SOLID layered backend structure (Repositories → Services → Routes).
 2. **TDD Workflow (Red → Green → Refactor)**: Directed the AI to write Supertest integration tests first for each feature (`auth`, `events`, `bookings`), verify failing test runs, and then implement the minimal repository/service/route code to pass all assertions.
 3. **Frontend Implementation**: Used Antigravity to scaffold the React + TypeScript + Tailwind CSS v4 SPA components (`AuthPage`, `EventsDashboard`, `MyBookings`, `AdminPanel`) and typed API client.
 4. **Debugging & Verification**: Used AI to diagnose Windows-specific environment issues (e.g., Vitest worker pool `VirtualAlloc` limits and Express 5 `req.params.id` typing in `tsc --noEmit`).
