@@ -4,6 +4,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { UserRepository } from './repositories/userRepository';
 import { AuthService } from './services/authService';
 import { createAuthRouter } from './routes/authRoutes';
+import { EventRepository } from './repositories/eventRepository';
+import { EventService } from './services/eventService';
+import { createEventRouter } from './routes/eventRoutes';
 
 export class HttpError extends Error {
   constructor(
@@ -23,12 +26,15 @@ export function createApp(db: DatabaseSync): Express {
 
   const userRepo = new UserRepository(db);
   const authService = new AuthService(userRepo);
+  const eventRepo = new EventRepository(db);
+  const eventService = new EventService(eventRepo);
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'event-ticket-booking-api' });
   });
 
   app.use('/api/auth', createAuthRouter(authService));
+  app.use('/api/events', createEventRouter(eventService));
 
   // Centralized error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
