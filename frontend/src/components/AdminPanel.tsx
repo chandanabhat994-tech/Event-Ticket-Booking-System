@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, PlusCircle } from 'lucide-react';
+import { AlertTriangle, Calendar, DollarSign, Plus, Pencil, Trash2, PlusCircle, Users } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { EventItem } from '../types';
@@ -130,8 +130,63 @@ export function AdminPanel() {
     }
   };
 
+  const totalEvents = events.length;
+  const upcomingEvents = events.filter(
+    (ev) => new Date(ev.event_date).getTime() > Date.now(),
+  ).length;
+  const totalSeats = events.reduce((sum, ev) => sum + ev.seats_available, 0);
+  const soldOutCount = events.filter((ev) => ev.seats_available === 0).length;
+  const avgPrice =
+    totalEvents > 0
+      ? events.reduce((sum, ev) => sum + ev.ticket_price, 0) / totalEvents
+      : 0;
+
   return (
     <div className="space-y-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Total Events</span>
+            <Calendar className="w-4 h-4 text-indigo-400" />
+          </div>
+          <div className="text-2xl font-bold text-white">{totalEvents}</div>
+          <div className="text-xs text-slate-500 mt-0.5">{upcomingEvents} upcoming</div>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Available Seats</span>
+            <Users className="w-4 h-4 text-emerald-400" />
+          </div>
+          <div className="text-2xl font-bold text-emerald-400">{totalSeats}</div>
+          <div className="text-xs text-slate-500 mt-0.5">Across all events</div>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Sold Out Events</span>
+            <AlertTriangle className="w-4 h-4 text-amber-400" />
+          </div>
+          <div
+            className={`text-2xl font-bold ${
+              soldOutCount > 0 ? 'text-amber-400' : 'text-white'
+            }`}
+          >
+            {soldOutCount}
+          </div>
+          <div className="text-xs text-slate-500 mt-0.5">Needs seat restock</div>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Avg Ticket Price</span>
+            <DollarSign className="w-4 h-4 text-purple-400" />
+          </div>
+          <div className="text-2xl font-bold text-white">${avgPrice.toFixed(2)}</div>
+          <div className="text-xs text-slate-500 mt-0.5">Catalog average</div>
+        </div>
+      </div>
+
       <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">

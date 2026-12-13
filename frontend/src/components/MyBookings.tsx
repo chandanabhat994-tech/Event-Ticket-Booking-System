@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { Calendar, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { BookingItem } from '../types';
+import { TicketPassData, TicketPassModal } from './TicketPassModal';
 
 export function MyBookings({ refreshKey }: { refreshKey: number }) {
   const { token } = useAuth();
@@ -10,6 +11,7 @@ export function MyBookings({ refreshKey }: { refreshKey: number }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [activePass, setActivePass] = useState<TicketPassData | null>(null);
 
   const loadBookings = async () => {
     if (!token) return;
@@ -109,22 +111,50 @@ export function MyBookings({ refreshKey }: { refreshKey: number }) {
                   </p>
                 </div>
 
-                {canCancel && (
-                  <button
-                    type="button"
-                    disabled={cancellingId === b.id}
-                    onClick={() => handleCancel(b.id)}
-                    className="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-sm font-medium flex items-center gap-2 transition cursor-pointer shrink-0"
-                  >
-                    <XCircle className="w-4 h-4" />
-                    {cancellingId === b.id ? 'Cancelling...' : 'Cancel Booking'}
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {b.status === 'confirmed' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePass({
+                          bookingId: b.id,
+                          eventCode: b.event_code,
+                          eventName: b.event_name,
+                          venue: b.venue,
+                          category: b.category,
+                          eventDate: b.event_date,
+                          tickets: b.tickets,
+                          totalPrice: b.total_price,
+                          bookedAt: b.booked_at,
+                          status: b.status,
+                        })
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    >
+                      <QrCode className="w-4 h-4" />
+                      View E-Pass
+                    </button>
+                  )}
+
+                  {canCancel && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === b.id}
+                      onClick={() => handleCancel(b.id)}
+                      className="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-sm font-medium flex items-center gap-2 transition cursor-pointer"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      {cancellingId === b.id ? 'Cancelling...' : 'Cancel Booking'}
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <TicketPassModal pass={activePass} onClose={() => setActivePass(null)} />
     </div>
   );
 }

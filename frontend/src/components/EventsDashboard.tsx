@@ -1,8 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, MapPin, Search, RotateCcw, Ticket, Users } from 'lucide-react';
+import { Calendar, Clock, MapPin, Search, RotateCcw, Ticket, Users } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { EventItem, EventSearchParams } from '../types';
+import { TicketPassData, TicketPassModal } from './TicketPassModal';
+
+function formatCountdown(isoDate: string): string {
+  const diffMs = new Date(isoDate).getTime() - Date.now();
+  if (diffMs <= 0) return 'Started';
+  const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  if (days > 0) return `Starts in ${days}d ${hours}h`;
+  const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  return `Starts in ${hours}h ${mins}m`;
+}
 
 const CATEGORY_COLORS: Record<string, string> = {
   concert: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
@@ -19,6 +31,7 @@ export function EventsDashboard({ onBooked }: { onBooked: () => void }) {
   const [banner, setBanner] = useState<string | null>(null);
   const [ticketCounts, setTicketCounts] = useState<Record<number, number>>({});
   const [bookingId, setBookingId] = useState<number | null>(null);
+  const [activePass, setActivePass] = useState<TicketPassData | null>(null);
 
   const [filters, setFilters] = useState<EventSearchParams>({
     name: '',
@@ -92,6 +105,18 @@ export function EventsDashboard({ onBooked }: { onBooked: () => void }) {
       setBanner(
         `Booked ${count} ticket(s) for "${event.name}" — Total: $${res.booking.total_price.toFixed(2)}`,
       );
+      setActivePass({
+        bookingId: res.booking.id,
+        eventCode: event.event_code,
+        eventName: event.name,
+        venue: event.venue,
+        category: event.category,
+        eventDate: event.event_date,
+        tickets: res.booking.tickets,
+        totalPrice: res.booking.total_price,
+        bookedAt: res.booking.booked_at,
+        status: res.booking.status,
+      });
       onBooked();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Booking failed');
@@ -251,18 +276,26 @@ export function EventsDashboard({ onBooked }: { onBooked: () => void }) {
                       <Calendar className="w-4 h-4 text-slate-500 shrink-0" />
                       <span>{new Date(ev.event_date).toLocaleString()}</span>
                     </div>
+                    <div className="flex items-center gap-2 text-xs text-indigo-300 font-medium">
+                      <Clock className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                      <span>{formatCountdown(ev.event_date)}</span>
+                    </div>
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-slate-500 shrink-0" />
                       <span
                         className={
                           isSoldOut
                             ? 'text-rose-400 font-medium'
-                            : ev.seats_available <= 10
+                            : ev.seats_available <= 15
                               ? 'text-amber-400 font-medium'
                               : 'text-emerald-400 font-medium'
                         }
                       >
-                        {isSoldOut ? 'Sold Out' : `${ev.seats_available} seats available`}
+                        {isSoldOut
+                          ? 'Sold Out'
+                          : ev.seats_available <= 15
+                            ? `Only ${ev.seats_available} seats left — Selling fast!`
+                            : `${ev.seats_available} seats available`}
                       </span>
                     </div>
                   </div>
@@ -323,6 +356,8 @@ export function EventsDashboard({ onBooked }: { onBooked: () => void }) {
           })}
         </div>
       )}
+
+      <TicketPassModal pass={activePass} onClose={() => setActivePass(null)} />
     </div>
   );
 }
