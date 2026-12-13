@@ -1,0 +1,15 @@
+services:
+  ticketvault:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - JWT_SECRET=${JWT_SECRET:-ticketvault-prod-secret-change-me}
+      - DB_PATH=/data/ticketvault.db
+    volumes:
+      - ticketvault_data:/data
+    restart: unless-stopped
+
+volumes:
+  ticketvault_data:

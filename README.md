@@ -61,6 +61,13 @@ npm install
 npm run dev    # Starts Vite dev server on http://localhost:5173 (proxies /api to :4000)
 ```
 
+### 3. Docker (Optional)
+Run the full stack in a single container with a persistent SQLite volume:
+```bash
+docker compose up --build
+```
+The app will be available at `http://localhost:4000` (or deploy the `Dockerfile` directly on Render, Railway, or Fly.io with a volume mounted at `/data`).
+
 ---
 
 ## Running Tests & Test Report
