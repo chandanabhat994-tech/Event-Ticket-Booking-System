@@ -2,6 +2,8 @@
 
 A full-stack Event Ticket Booking System built using **Test-Driven Development (Red → Green → Refactor)**, clean layered architecture, and modern web technologies.
 
+**Live Demo** : https://event-ticket-booking-system-2jhi.onrender.com
+
 ## Tech Stack
 
 - **Backend**: Node.js, TypeScript, Express, file-backed SQLite (`node:sqlite`), JWT (`jsonwebtoken`), `bcryptjs`, Vitest + Supertest
